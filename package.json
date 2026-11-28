@@ -1,0 +1,16 @@
+{
+  "name": "@tortastudios/plugins",
+  "version": "1.0.0",
+  "description": "Torta Studios' tools for coding agents.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "pi": {
+    "extensions": [
+      "./plugins/tortastudios/adapters/pi.js"
+    ],
+    "skills": [
+      "./plugins/sentry-instrumentation/skills"
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "@tortastudios/sentry-instrumentation-plugin",
+  "version": "2.0.0",
+  "description": "Rules and examples for instrumenting a system with Sentry metrics and tracing: what to name a metric, which tags to group by, how to count failures, and what it costs.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./adapters/opencode.js"
+  },
+  "dependencies": {
+    "@opencode/plugin": "^2.4.2"
+  },
+  "pi": {
+    "skills": [
+      "./skills"
+    ]
+  },
+  "cline": {
+    "plugins": [
+      {
+        "paths": [
+          "./adapters/cline.js"
+        ],
+        "capabilities": []
+      }
+    ]
+  }
+}

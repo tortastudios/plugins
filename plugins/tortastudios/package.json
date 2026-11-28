@@ -1,0 +1,31 @@
+{
+  "name": "@tortastudios/tortastudios-plugin",
+  "version": "1.0.0",
+  "description": "Torta Studios' essays, field guides and Proofing Room newsletter, in your agent: search and read them, get a field guide, subscribe, or book a call.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./adapters/opencode.js"
+  },
+  "dependencies": {
+    "@opencode/plugin": "^2.4.2"
+  },
+  "pi": {
+    "extensions": [
+      "./adapters/pi.js"
+    ]
+  },
+  "cline": {
+    "plugins": [
+      {
+        "paths": [
+          "./adapters/cline.js"
+        ],
+        "capabilities": [
+          "mcp"
+        ]
+      }
+    ]
+  }
+}
