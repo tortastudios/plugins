@@ -10,6 +10,7 @@ const author = { name: catalog.owner.name, url: catalog.owner.url };
 const repo = `https://github.com/${catalog.repository}`;
 const files = new Map();
 const put = (file, value) => files.set(file, JSON.stringify(value, null, 2) + '\n');
+const putText = (file, text) => files.set(file, text);
 const has = (value, key) => (value[key] === undefined ? {} : { [key]: value[key] });
 
 // Each agent's MCP server shape. Remote servers differ: Claude Code, Codex and Cursor read type and url, Kimi reads
@@ -19,6 +20,91 @@ const servers = (plugin, shape) =>
   Object.fromEntries(Object.entries(plugin.mcpServers ?? {}).map(([name, server]) => [name, shape(server)]));
 const kimiServer = server => (local(server) ? server : { url: server.url, transport: 'http' });
 const antigravityServer = server => (local(server) ? server : { serverUrl: server.url });
+
+// OpenCode, Cline and pi load a plugin as code. OpenCode takes a server as { type, command[] or url, environment },
+// Cline as { name, transport }, and pi in the mcp.json shape.
+const opencodeServer = server =>
+  local(server)
+    ? {
+        type: 'local',
+        command: [server.command, ...(server.args ?? [])],
+        ...(server.env ? { environment: server.env } : {}),
+      }
+    : { type: 'remote', url: server.url };
+const clineServers = plugin =>
+  Object.entries(plugin.mcpServers ?? {}).map(([name, server]) => ({
+    name,
+    transport: local(server)
+      ? { type: 'stdio', command: server.command, args: server.args ?? [], ...(server.env ? { env: server.env } : {}) }
+      : { type: 'streamableHttp', url: server.url },
+  }));
+const piServer = server => (local(server) ? server : { url: server.url });
+const possessive = name => (name.endsWith('s') ? `${name}'` : `${name}'s`);
+const generated = `// Written by scripts/manifests.mjs from catalog.json; edit catalog.json, not this file.`;
+const opencodeAdapter = plugin => `${generated}
+// Brings ${possessive(plugin.displayName)} MCP servers and skills into OpenCode.
+import { readdir, readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { Plugin, Skill } from '@opencode/plugin';
+
+const folder = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+const servers = ${JSON.stringify(servers(plugin, opencodeServer), null, 2)};
+
+async function skills() {
+  const found = [];
+  for (const name of await readdir(path.join(folder, 'skills')).catch(() => [])) {
+    const file = path.join(folder, 'skills', name, 'SKILL.md');
+    const content = await readFile(file, 'utf8').catch(() => undefined);
+    if (content === undefined) continue;
+    const description = /^description:\\s*(.+)$/m.exec(content)?.[1]?.trim() ?? '';
+    found.push({ name, file, content, description });
+  }
+  return found;
+}
+
+export default Plugin.define({
+  id: '${plugin.name}',
+  async setup(ctx) {
+    if (Object.keys(servers).length)
+      await ctx.mcp.transform(editor => {
+        for (const [name, config] of Object.entries(servers)) editor.set(name, config);
+      });
+    const found = await skills();
+    if (found.length)
+      await ctx.skill.transform(editor => {
+        for (const skill of found)
+          editor.add({
+            id: Skill.ID.make(skill.name),
+            name: Skill.Name.make(skill.name),
+            description: skill.description,
+            path: Skill.Info.fields.path.make(skill.file),
+            content: skill.content,
+          });
+      });
+  },
+});
+`;
+const clineAdapter = plugin => `${generated}
+// Brings ${possessive(plugin.displayName)} MCP servers into Cline, which finds the skills folder next to package.json itself.
+const servers = ${JSON.stringify(clineServers(plugin), null, 2)};
+
+export default {
+  name: '${plugin.name}',
+  manifest: { capabilities: ${JSON.stringify(plugin.mcpServers ? ['mcp'] : [])} },
+  setup(api) {
+    for (const server of servers) api.registerMcpServer(server);
+  },
+};
+`;
+const piAdapter = plugin => `${generated}
+// Brings ${possessive(plugin.displayName)} MCP servers into each pi session; pi reads the skills from package.json.
+const servers = ${JSON.stringify(servers(plugin, piServer), null, 2)};
+
+export default function register(pi) {
+  for (const [name, config] of Object.entries(servers)) pi.registerMcpServer(name, config);
+}
+`;
 
 // Kimi installs from a zip per product, which the release workflow attaches to a release named <plugin>-v<version>.
 const kimiZip = plugin =>
@@ -126,7 +212,50 @@ for (const plugin of catalog.plugins) {
     keywords: plugin.keywords,
   });
   if (mcp) put(path.join(folder, 'mcp_config.json'), { mcpServers: servers(plugin, antigravityServer) });
+
+  // OpenCode installs this folder as a package (github:tortastudios/plugins#main::path:plugins/<name>), and Cline and
+  // pi install it from a local copy. A product with its own pi package, such as Proofmarks, leaves pi to it.
+  const pi = !plugin.piPackage && (mcp || plugin.skills);
+  put(path.join(folder, 'package.json'), {
+    name: `@tortastudios/${plugin.name}-plugin`,
+    version: plugin.version,
+    description: plugin.description,
+    private: true,
+    type: 'module',
+    license: plugin.license,
+    exports: { '.': './adapters/opencode.js' },
+    dependencies: { '@opencode/plugin': '^2.4.2' },
+    ...(pi
+      ? {
+          pi: {
+            ...(mcp ? { extensions: ['./adapters/pi.js'] } : {}),
+            ...(plugin.skills ? { skills: ['./skills'] } : {}),
+          },
+        }
+      : {}),
+    // Cline lets a plugin register MCP servers only when it declares the mcp capability.
+    cline: { plugins: [{ paths: ['./adapters/cline.js'], capabilities: mcp ? ['mcp'] : [] }] },
+  });
+  putText(path.join(folder, 'adapters/opencode.js'), opencodeAdapter(plugin));
+  putText(path.join(folder, 'adapters/cline.js'), clineAdapter(plugin));
+  if (pi && mcp) putText(path.join(folder, 'adapters/pi.js'), piAdapter(plugin));
 }
+
+// The repository as one pi package: pi installs a whole repository (pi install git:github.com/tortastudios/plugins),
+// so this lists every product's extensions and skills, except products with their own pi package.
+const piPlugins = catalog.plugins.filter(plugin => !plugin.piPackage);
+put('package.json', {
+  name: '@tortastudios/plugins',
+  version: '1.0.0',
+  description: catalog.description,
+  private: true,
+  type: 'module',
+  license: 'MIT',
+  pi: {
+    extensions: piPlugins.filter(plugin => plugin.mcpServers).map(plugin => `./plugins/${plugin.name}/adapters/pi.js`),
+    skills: piPlugins.filter(plugin => plugin.skills).map(plugin => `./plugins/${plugin.name}/skills`),
+  },
+});
 
 // The catalogs.
 put('.claude-plugin/marketplace.json', {
