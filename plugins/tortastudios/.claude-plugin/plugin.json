@@ -1,0 +1,21 @@
+{
+  "name": "tortastudios",
+  "displayName": "Torta Studios",
+  "version": "1.0.0",
+  "description": "Torta Studios' essays, field guides and Proofing Room newsletter, in your agent: search and read them, get a field guide, subscribe, or book a call.",
+  "author": {
+    "name": "Torta Studios",
+    "url": "https://tortastudios.com"
+  },
+  "homepage": "https://tortastudios.com",
+  "repository": "https://github.com/tortastudios/plugins",
+  "license": "MIT",
+  "keywords": [
+    "essays",
+    "field-guides",
+    "newsletter",
+    "mcp"
+  ],
+  "icon": "./assets/tortastudios.png",
+  "privacyPolicyUrl": "https://tortastudios.com/privacy"
+}
