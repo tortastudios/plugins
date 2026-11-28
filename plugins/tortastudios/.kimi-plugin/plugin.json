@@ -1,0 +1,25 @@
+{
+  "name": "tortastudios",
+  "version": "1.0.0",
+  "description": "Torta Studios' essays, field guides and Proofing Room newsletter, in your agent: search and read them, get a field guide, subscribe, or book a call.",
+  "keywords": [
+    "essays",
+    "field-guides",
+    "newsletter",
+    "mcp"
+  ],
+  "author": "Torta Studios",
+  "homepage": "https://tortastudios.com",
+  "license": "MIT",
+  "mcpServers": {
+    "tortastudios": {
+      "url": "https://tortastudios.com/mcp",
+      "transport": "http"
+    }
+  },
+  "interface": {
+    "displayName": "Torta Studios",
+    "shortDescription": "Torta Studios' essays and field guides, in your agent",
+    "longDescription": "Torta Studios' essays, field guides and Proofing Room newsletter, in your agent: search and read them, get a field guide, subscribe, or book a call."
+  }
+}

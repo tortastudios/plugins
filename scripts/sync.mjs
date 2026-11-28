@@ -1,5 +1,5 @@
 // Brings a plugin's folder up to its product's latest release: the files it copies from that tag, and the version in
-// both manifests. Prints the new version, or nothing when the folder is already current.
+// catalog.json, from which every manifest is written. Prints the new version, or nothing when the folder is already current.
 // Usage: node scripts/sync.mjs <plugin>
 import { execFileSync } from 'node:child_process';
 import { cp, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
@@ -41,8 +41,9 @@ const github = async url => {
 const tag = (await (await github(`https://api.github.com/repos/${source.repo}/releases/latest`)).json()).tag_name;
 const version = tag.replace(/^v/, '');
 const folder = path.join('plugins', name);
-const manifests = ['.claude-plugin/plugin.json', '.codex-plugin/plugin.json'].map(file => path.join(folder, file));
-if (JSON.parse(await readFile(manifests[0], 'utf8')).version === version) process.exit(0);
+const catalog = JSON.parse(await readFile('catalog.json', 'utf8'));
+const plugin = catalog.plugins.find(entry => entry.name === name);
+if (plugin.version === version) process.exit(0);
 
 const temp = await mkdtemp(path.join(os.tmpdir(), 'sync-'));
 try {
@@ -55,20 +56,15 @@ try {
     await rm(path.join(folder, to), { recursive: true, force: true });
     await cp(path.join(temp, top.name, from), path.join(folder, to), { recursive: true });
   }
-  for (const file of manifests) {
-    const manifest = JSON.parse(await readFile(file, 'utf8'));
-    manifest.version = version;
-    await writeFile(file, JSON.stringify(manifest, null, 2) + '\n');
-  }
-  if (source.npm) {
-    const file = path.join(folder, '.mcp.json');
-    const config = JSON.parse(await readFile(file, 'utf8'));
-    for (const server of Object.values(config.mcpServers))
+  // catalog.json gets the new version, and the launcher's pin moves with it; then every manifest is written from it.
+  plugin.version = version;
+  if (source.npm)
+    for (const server of Object.values(plugin.mcpServers ?? {}))
       server.args = server.args?.map(arg =>
         arg === source.npm || arg.startsWith(`${source.npm}@`) ? `${source.npm}@${version}` : arg,
       );
-    await writeFile(file, JSON.stringify(config, null, 2) + '\n');
-  }
+  await writeFile('catalog.json', JSON.stringify(catalog, null, 2) + '\n');
+  execFileSync(process.execPath, ['scripts/manifests.mjs'], { stdio: 'ignore' });
 } finally {
   await rm(temp, { recursive: true, force: true });
 }

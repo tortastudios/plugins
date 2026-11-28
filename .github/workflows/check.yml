@@ -30,5 +30,7 @@ jobs:
         run: |
           claude plugin validate .
           for folder in plugins/*/; do claude plugin validate "$folder" --profile directory --strict; done
-      - name: Both catalogs agree, and every file a manifest names exists
+      - name: Every agent's manifest and catalog is what catalog.json writes
+        run: node scripts/manifests.mjs --check
+      - name: The catalogs agree, and every file a manifest names exists
         run: node scripts/check.mjs

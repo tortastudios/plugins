@@ -1,0 +1,20 @@
+{
+  "version": "2",
+  "plugins": [
+    {
+      "id": "proofmarks",
+      "displayName": "Proofmarks",
+      "source": "https://github.com/tortastudios/plugins/releases/download/proofmarks-v0.1.3/proofmarks-0.1.3.zip"
+    },
+    {
+      "id": "tortastudios",
+      "displayName": "Torta Studios",
+      "source": "https://github.com/tortastudios/plugins/releases/download/tortastudios-v1.0.0/tortastudios-1.0.0.zip"
+    },
+    {
+      "id": "sentry-instrumentation",
+      "displayName": "Sentry Instrumentation",
+      "source": "https://github.com/tortastudios/plugins/releases/download/sentry-instrumentation-v2.0.0/sentry-instrumentation-2.0.0.zip"
+    }
+  ]
+}
