@@ -24,14 +24,5 @@
       "server": "proofmarks",
       "displayName": "Proofmarks"
     }
-  ],
-  "network": {
-    "hosts": [
-      "proofmarks-relay.tortastudios.com",
-      "api.typesafe.ai",
-      "registry.npmjs.org",
-      "proofmarks.dev",
-      "github.com"
-    ]
-  }
+  ]
 }

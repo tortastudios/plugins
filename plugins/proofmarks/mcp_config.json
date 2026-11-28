@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "proofmarks": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@tortastudios/proofmarks@0.1.3",
+        "mcp"
+      ],
+      "env": {
+        "PROOFMARKS_VIA": "torta-plugins"
+      }
+    }
+  }
+}

@@ -32,8 +32,8 @@
       "Book a call with Torta Studios."
     ],
     "websiteURL": "https://tortastudios.com",
+    "privacyPolicyURL": "https://tortastudios.com/privacy",
     "logo": "./assets/tortastudios.png",
-    "composerIcon": "./assets/tortastudios.png",
-    "privacyPolicyURL": "https://tortastudios.com/privacy"
+    "composerIcon": "./assets/tortastudios.png"
   }
 }

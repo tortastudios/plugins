@@ -57,7 +57,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$branch"
-          git add -A "plugins/$PLUGIN"
+          git add -A "plugins/$PLUGIN" catalog.json .claude-plugin .agents .cursor-plugin .grok-plugin .kimi-plugin
           git commit -m "$PLUGIN $VERSION: its skills, license and version from the release"
           git push origin "$branch"
           gh workflow run check.yml --ref "$branch"

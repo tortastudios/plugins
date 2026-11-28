@@ -1,0 +1,26 @@
+{
+  "name": "tortastudios",
+  "owner": {
+    "name": "Torta Studios"
+  },
+  "metadata": {
+    "description": "Torta Studios' tools for coding agents."
+  },
+  "plugins": [
+    {
+      "name": "proofmarks",
+      "source": "plugins/proofmarks",
+      "description": "Marks what reads like AI slop on your page, says why, and rewrites it with the agent you already use."
+    },
+    {
+      "name": "tortastudios",
+      "source": "plugins/tortastudios",
+      "description": "Torta Studios' essays, field guides and Proofing Room newsletter, in your agent: search and read them, get a field guide, subscribe, or book a call."
+    },
+    {
+      "name": "sentry-instrumentation",
+      "source": "plugins/sentry-instrumentation",
+      "description": "Rules and examples for instrumenting a system with Sentry metrics and tracing: what to name a metric, which tags to group by, how to count failures, and what it costs."
+    }
+  ]
+}
