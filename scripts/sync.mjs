@@ -7,9 +7,19 @@ import os from 'node:os';
 import path from 'node:path';
 
 // Each product's public repository, and what its folder copies from a release.
-// npm names the package an MCP server's launcher runs, so the pin in .mcp.json moves with the version.
+// Each copy entry is a path the folder takes as is, or [from, to] when it goes elsewhere in the folder. npm names the
+// package an MCP server's launcher runs, so the pin in .mcp.json moves with the version.
 const sources = {
   proofmarks: { repo: 'tortastudios/proofmarks', copy: ['skills', 'LICENSE.md'], npm: '@tortastudios/proofmarks' },
+  'sentry-instrumentation': {
+    repo: 'tortastudios/sentry-instrumentation',
+    copy: [
+      ['SKILL.md', 'skills/sentry-instrumentation/SKILL.md'],
+      ['references', 'skills/sentry-instrumentation/references'],
+      ['examples', 'skills/sentry-instrumentation/examples'],
+      'LICENSE',
+    ],
+  },
 };
 
 const name = process.argv[2];
@@ -41,8 +51,9 @@ try {
   execFileSync('tar', ['-xzf', 'release.tgz'], { cwd: temp });
   const [top] = (await readdir(temp, { withFileTypes: true })).filter(entry => entry.isDirectory());
   for (const item of source.copy) {
-    await rm(path.join(folder, item), { recursive: true, force: true });
-    await cp(path.join(temp, top.name, item), path.join(folder, item), { recursive: true });
+    const [from, to] = Array.isArray(item) ? item : [item, item];
+    await rm(path.join(folder, to), { recursive: true, force: true });
+    await cp(path.join(temp, top.name, from), path.join(folder, to), { recursive: true });
   }
   for (const file of manifests) {
     const manifest = JSON.parse(await readFile(file, 'utf8'));

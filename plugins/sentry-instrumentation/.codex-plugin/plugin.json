@@ -1,0 +1,37 @@
+{
+  "name": "sentry-instrumentation",
+  "version": "2.0.0",
+  "description": "Rules and examples for instrumenting a system with Sentry metrics and tracing: what to name a metric, which tags to group by, how to count failures, and what it costs.",
+  "author": {
+    "name": "Torta Studios",
+    "url": "https://tortastudios.com"
+  },
+  "homepage": "https://github.com/tortastudios/sentry-instrumentation",
+  "repository": "https://github.com/tortastudios/sentry-instrumentation",
+  "license": "MIT",
+  "keywords": [
+    "sentry",
+    "observability",
+    "metrics",
+    "tracing",
+    "instrumentation"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Sentry Instrumentation",
+    "shortDescription": "Sentry metrics and tracing, named and tagged the right way",
+    "longDescription": "Rules and examples for instrumenting a system with Sentry metrics and tracing: what to name a metric, which tags to group by, how to count failures, and what it costs.",
+    "developerName": "Torta Studios",
+    "category": "Productivity",
+    "capabilities": [
+      "Read"
+    ],
+    "defaultPrompt": [
+      "Instrument this service with Sentry metrics.",
+      "Review my Sentry metric names and tags."
+    ],
+    "websiteURL": "https://github.com/tortastudios/sentry-instrumentation",
+    "logo": "./assets/sentry-instrumentation.png",
+    "composerIcon": "./assets/sentry-instrumentation.png"
+  }
+}

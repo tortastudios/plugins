@@ -19,6 +19,13 @@
       "description": "Torta Studios' essays, field guides and Proofing Room newsletter, in your agent: search and read them, get a field guide, subscribe, or book a call.",
       "category": "productivity",
       "homepage": "https://tortastudios.com"
+    },
+    {
+      "name": "sentry-instrumentation",
+      "source": "./plugins/sentry-instrumentation",
+      "description": "Rules and examples for instrumenting a system with Sentry metrics and tracing: what to name a metric, which tags to group by, how to count failures, and what it costs.",
+      "category": "productivity",
+      "homepage": "https://github.com/tortastudios/sentry-instrumentation"
     }
   ]
 }
