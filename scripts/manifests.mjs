@@ -41,6 +41,8 @@ for (const plugin of catalog.plugins) {
   };
 
   // Claude Code, and the agents that read its format: Copilot, Factory Droid, Grok Build, Qwen Code, oh-my-pi, Devin.
+  // The servers are written inline too: Qwen Code converts this manifest, and looks for .mcp.json only at the
+  // repository's root, not in the plugin's folder.
   put(path.join(folder, '.claude-plugin/plugin.json'), {
     name: plugin.name,
     displayName: plugin.displayName,
@@ -53,6 +55,7 @@ for (const plugin of catalog.plugins) {
     keywords: plugin.keywords,
     icon,
     ...has(plugin, 'privacyPolicyUrl'),
+    ...(mcp ? { mcpServers: plugin.mcpServers } : {}),
     ...has(plugin, 'channels'),
   });
   if (mcp) put(path.join(folder, '.mcp.json'), { mcpServers: plugin.mcpServers });

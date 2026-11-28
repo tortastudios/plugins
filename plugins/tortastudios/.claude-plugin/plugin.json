@@ -17,5 +17,11 @@
     "mcp"
   ],
   "icon": "./assets/tortastudios.png",
-  "privacyPolicyUrl": "https://tortastudios.com/privacy"
+  "privacyPolicyUrl": "https://tortastudios.com/privacy",
+  "mcpServers": {
+    "tortastudios": {
+      "type": "http",
+      "url": "https://tortastudios.com/mcp"
+    }
+  }
 }
