@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "tortastudios": {
+      "type": "http",
+      "url": "https://tortastudios.com/mcp"
+    }
+  }
+}

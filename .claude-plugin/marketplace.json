@@ -12,6 +12,13 @@
       "description": "Marks what reads like AI slop on your page, says why, and rewrites it with the agent you already use.",
       "category": "productivity",
       "homepage": "https://proofmarks.dev"
+    },
+    {
+      "name": "tortastudios",
+      "source": "./plugins/tortastudios",
+      "description": "Torta Studios' essays, field guides and Proofing Room newsletter, in your agent: search and read them, get a field guide, subscribe, or book a call.",
+      "category": "productivity",
+      "homepage": "https://tortastudios.com"
     }
   ]
 }
