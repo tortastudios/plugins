@@ -312,6 +312,117 @@ put('.kimi-plugin/marketplace.json', {
   })),
 });
 
+// Every agent's install commands, checked by installing each one signed out in a throwaway home on November 28,
+// 2026, unless the row says otherwise. Each plugin's README gets them under its Install heading, and the catalog's
+// README with <plugin> in place of the name.
+const repoName = catalog.repository;
+const installRows = plugin => {
+  const n = plugin.name;
+  const code = text => `\`${text}\``;
+  const then = (...commands) => commands.map(code).join(', then ');
+  // A product's own pi package brings its extension; its skills come with the skills CLI until the package ships them.
+  const ownPi = plugin.piPackage
+    ? then(
+        `pi install ${plugin.piPackage}`,
+        `npx skills add ${plugin.repository.replace('https://github.com/', '')} --yes`,
+      )
+    : null;
+  const rows = [
+    [
+      'Codex app',
+      `Open Plugins, choose Add marketplace, and enter ${code(repoName)} with Git ref ${code('main')}. Not checked.`,
+    ],
+    [
+      'GitHub Copilot CLI',
+      then(`copilot plugin marketplace add ${repoName}`, `copilot plugin install ${n}@${catalog.name}`),
+    ],
+    ['Factory Droid', then(`droid plugin marketplace add ${repo}`, `droid plugin install ${n}@plugins`)],
+    ['Grok Build', then(`grok plugin marketplace add ${repoName}`, `grok plugin install ${n} --trust`)],
+    ['Qwen Code', code(`qwen extensions install ${repoName}:${n}`)],
+    ['oh-my-pi', then(`omp plugin marketplace add ${repoName}`, `omp plugin install ${n}@${catalog.name}`)],
+    ['Antigravity', code(`agy plugin install ${repo}/tree/main/plugins/${n}`)],
+    ['OpenCode', code(`opencode plugin add 'github:${repoName}#main::path:plugins/${n}'`)],
+    ['Cline CLI', then(`git clone ${repo}`, `cline plugin install ./plugins/${n}`)],
+    [
+      'pi',
+      ownPi ??
+        `${code(`pi install git:github.com/${repoName}`)}, which installs every Torta Studios plugin with no pi package of its own`,
+    ],
+    [
+      'Kimi Code',
+      `In Kimi, ${code(`/plugins marketplace https://raw.githubusercontent.com/${repoName}/main/.kimi-plugin/marketplace.json`)}, then install it from ${code('/plugins')}. Not checked yet: Kimi installs plugins only in its interactive interface.`,
+    ],
+    [
+      'Devin',
+      `${code(`devin plugins install '${repoName}#plugins/${n}'`)}. Not checked: Devin manages plugins only when you're signed in.`,
+    ],
+    [
+      'Cursor and Grok Bot',
+      `Signed in, ${code(`agent plugin marketplace add ${repo}`)}, or a Teams or Enterprise admin imports the repository under Plugins & MCPs. Not checked: it needs a Cursor account.`,
+    ],
+    ['GitHub Copilot in VS Code', `Run Chat: Install Plugin from Source, and enter ${code(repoName)}. Not checked.`],
+  ];
+  const ide = [
+    plugin.skills ? 'copy its skills folders into ~/.cline/skills/' : null,
+    plugin.mcpServers ? "add its MCP server in Cline's MCP settings" : null,
+  ].filter(Boolean);
+  if (ide.length) rows.push(['Cline in VS Code or JetBrains', `To use it, ${ide.join(', and ')}. Not checked.`]);
+  return rows;
+};
+const installSection = plugin =>
+  [
+    'Claude Code:',
+    '',
+    '```sh',
+    `claude plugin marketplace add ${repoName}`,
+    `claude plugin install ${plugin.name}@${catalog.name}`,
+    '```',
+    '',
+    'Codex:',
+    '',
+    '```sh',
+    `codex plugin marketplace add ${repoName}`,
+    `codex plugin add ${plugin.name}@${catalog.name}`,
+    '```',
+    '',
+    'Other agents, each checked by installing it signed out, unless the row says otherwise:',
+    '',
+    '| Agent | Install |',
+    '| --- | --- |',
+    ...installRows(plugin).map(([agent, how]) => `| ${agent} | ${how} |`),
+    '',
+  ].join('\n');
+// Replaces what follows a heading, up to the next heading of the same level.
+const section = (text, heading, body) => {
+  const start = text.indexOf(`${heading}\n`);
+  if (start < 0) throw new Error(`No "${heading}" heading`);
+  const from = start + heading.length + 1;
+  const next = text.indexOf('\n## ', from);
+  return text.slice(0, from) + '\n' + body + (next < 0 ? '' : text.slice(next));
+};
+for (const plugin of catalog.plugins) {
+  const file = path.join('plugins', plugin.name, 'README.md');
+  putText(file, section(await readFile(file, 'utf8'), '## Install', installSection(plugin)));
+}
+const placeholder = { name: '<plugin>', skills: true, mcpServers: {} };
+putText(
+  'README.md',
+  section(
+    await readFile('README.md', 'utf8'),
+    '## Other agents',
+    [
+      'Every plugin installs in these agents too. Put its name from the table above in place of `<plugin>`. Each was checked by installing it signed out, unless the row says otherwise.',
+      '',
+      '| Agent | Install |',
+      '| --- | --- |',
+      ...installRows(placeholder).map(([agent, how]) => `| ${agent} | ${how} |`),
+      '',
+      'For pi, Proofmarks has its own package: `pi install npm:@tortastudios/proofmarks`.',
+      '',
+    ].join('\n'),
+  ),
+);
+
 const stale = [];
 for (const [file, text] of files) {
   const current = await readFile(file, 'utf8').catch(() => undefined);
