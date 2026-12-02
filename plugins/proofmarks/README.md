@@ -33,7 +33,7 @@ Other agents, each checked by installing it signed out, unless the row says othe
 | Antigravity | `agy plugin install https://github.com/tortastudios/plugins/tree/main/plugins/proofmarks` |
 | OpenCode | `opencode plugin add 'github:tortastudios/plugins#main::path:plugins/proofmarks'` |
 | Cline CLI | `git clone https://github.com/tortastudios/plugins`, then `cline plugin install ./plugins/proofmarks` |
-| pi | `pi install npm:@tortastudios/proofmarks`, then `npx skills add tortastudios/proofmarks --yes` |
+| pi | `pi install npm:@tortastudios/proofmarks` |
 | Kimi Code | In Kimi, `/plugins marketplace https://raw.githubusercontent.com/tortastudios/plugins/main/.kimi-plugin/marketplace.json`, then install it from `/plugins`. Not checked yet: Kimi installs plugins only in its interactive interface. |
 | Devin | `devin plugins install 'tortastudios/plugins#plugins/proofmarks'`. Not checked: Devin manages plugins only when you're signed in. |
 | Cursor and Grok Bot | Signed in, `agent plugin marketplace add https://github.com/tortastudios/plugins`, or a Teams or Enterprise admin imports the repository under Plugins & MCPs. Not checked: it needs a Cursor account. |

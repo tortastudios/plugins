@@ -320,13 +320,8 @@ const installRows = plugin => {
   const n = plugin.name;
   const code = text => `\`${text}\``;
   const then = (...commands) => commands.map(code).join(', then ');
-  // A product's own pi package brings its extension; its skills come with the skills CLI until the package ships them.
-  const ownPi = plugin.piPackage
-    ? then(
-        `pi install ${plugin.piPackage}`,
-        `npx skills add ${plugin.repository.replace('https://github.com/', '')} --yes`,
-      )
-    : null;
+  // A product's own pi package brings its extension and its skills.
+  const ownPi = plugin.piPackage ? code(`pi install ${plugin.piPackage}`) : null;
   const rows = [
     [
       'Codex app',
