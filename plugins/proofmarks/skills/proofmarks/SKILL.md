@@ -20,9 +20,8 @@ Don't call setup done until `proofmarks doctor` passes and a review returns real
 - **A Node site (a `package.json`, and Node 22 or later):** add it as a development dependency with the project's package manager: `npm install --save-dev @tortastudios/proofmarks` (or `pnpm add -D`, `yarn add -D`, `bun add -d`). Run its commands as `npx proofmarks …`.
 - **Anything else (Python, static, Ruby, no Node):** install the standalone program, which needs no Node. Run its commands as `proofmarks …`.
   - macOS or Linux with Homebrew: `brew install tortastudios/tap/proofmarks`
-  - macOS or Linux without it: `curl -fsSL https://github.com/tortastudios/proofmarks/releases/latest/download/install.sh | sh`
-  - Windows (PowerShell): `irm https://github.com/tortastudios/proofmarks/releases/latest/download/install.ps1 | iex`
-  - With uv or pipx: `uv tool install proofmarks` or `pipx install proofmarks`
+  - With uv or pipx, on any system: `uv tool install proofmarks` or `pipx install proofmarks`
+  - With none of these: don't download and run an installer script yourself. Ask the person to run the one-line installer for their system from https://github.com/tortastudios/proofmarks/blob/main/docs/install.md#without-node, then continue.
 
 ## 3. Configure
 
@@ -39,8 +38,9 @@ If it says the site didn't answer, read `.proofmarks/site.log`: the site may be 
 ## 5. Check it end to end
 
 1. Run `proofmarks doctor`. For every line marked ✗, follow its "Next:" step, then run it again. Lines marked – are warnings: Proofmarks works without them.
-2. Run `proofmarks review <one document's source path>`. It should report marks from Jev, such as "Reviewed content/post.md: 4 marks". Zero marks on very plain writing is possible; try a second document before deciding something's wrong.
-3. Open the page in the person's browser by running `open <address>` on macOS, `xdg-open <address>` on Linux or `start <address>` on Windows. The address is the one `proofmarks dev` printed, plus a document's path, plus `?proof=1`. Don't just print it.
+2. Before the first review, make sure the person allows it: a review sends the page's text off their machine, through Torta's relay to Jev. The setup prompt on proofmarks.dev says so ("I allow Proofmarks to send my pages' text off my machine to a hosted decision model for judging"). If they gave that permission, go ahead. If not, ask once, in plain words, before any review.
+3. Run `proofmarks review <one document's source path>`. It should report marks from Jev, such as "Reviewed content/post.md: 4 marks". Zero marks on very plain writing is possible; try a second document before deciding something's wrong. If your host's approval check blocks it, that's expected. Don't retry it another way or work around the check. Tell the person which page's text would go where, and let them approve it.
+4. Open the page in the person's browser by running `open <address>` on macOS, `xdg-open <address>` on Linux or `start <address>` on Windows. The address is the one `proofmarks dev` printed, plus a document's path, plus `?proof=1`. Don't just print it.
 
 ## 6. Tell the person
 
@@ -49,7 +49,7 @@ In a few short lines:
 - what you set up, and which files changed (`proofmarks.config.json`, a reviews folder, and `package.json` if you used npm);
 - the page address to open, with `?proof=1`;
 - that a rewrite only changes their file when they press Accept, and Undo puts it back;
-- how to have an agent proof a page for them: restart this agent session (in Claude Code, run `/mcp`) so it picks up Proofmarks, then say "proof this page". The self-driving skill comes with this one, from the Proofmarks plugin or `npx skills add tortastudios/proofmarks`.
+- how to have an agent proof a page for them: restart this agent session (in Claude Code, run `/mcp`) so it picks up Proofmarks, then say "proof this page". The self-driving skill comes with this one, from the Proofmarks plugin, pi's Proofmarks package or `npx skills add tortastudios/proofmarks`.
 
 Then ask once, in these words, with the link to everything usage counts send (https://github.com/tortastudios/proofmarks/blob/main/TELEMETRY.md), and run `proofmarks telemetry on` only if they say yes:
 
@@ -59,6 +59,7 @@ Then ask once, in these words, with the link to everything usage counts send (ht
 
 - Never ask for or store a Jev key. None is needed, and `TYPESAFE_API_KEY` is only for people who want their own.
 - Never turn usage counts on yourself. Only the person's yes does that, and `init --yes` never answers it.
+- Never work around an approval or safety check, yours or the host's. Explain what it would allow, and let the person decide.
 - Don't commit, push or deploy anything. Proofmarks is for development; it never belongs in production.
 - Leave processes the person started alone. Stop only what you started, and only if they ask.
 
