@@ -8,7 +8,7 @@ const servers = [
       "command": "npx",
       "args": [
         "-y",
-        "@tortastudios/proofmarks@0.1.4",
+        "@tortastudios/proofmarks@0.1.5",
         "mcp"
       ],
       "env": {
