@@ -1,7 +1,7 @@
 {
   "name": "proofmarks",
   "displayName": "Proofmarks",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "Marks what reads like AI slop on your page, says why, and rewrites it with the agent you already use.",
   "author": {
     "name": "Torta Studios",
@@ -24,7 +24,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "@tortastudios/proofmarks@0.1.5",
+        "@tortastudios/proofmarks@0.1.6",
         "mcp"
       ],
       "env": {
