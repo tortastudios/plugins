@@ -12,7 +12,7 @@ const servers = {
     "command": [
       "npx",
       "-y",
-      "@tortastudios/proofmarks@0.1.5",
+      "@tortastudios/proofmarks@0.1.6",
       "mcp"
     ],
     "environment": {
