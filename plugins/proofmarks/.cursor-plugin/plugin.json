@@ -19,5 +19,19 @@
   ],
   "logo": "./assets/proofmarks.png",
   "skills": "./skills/",
-  "mcpServers": "./.mcp.json"
+  "mcpServers": {
+    "proofmarks": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@tortastudios/proofmarks@0.1.6",
+        "mcp",
+        "--project",
+        "${workspaceFolder}"
+      ],
+      "env": {
+        "PROOFMARKS_VIA": "torta-plugins"
+      }
+    }
+  }
 }

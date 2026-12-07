@@ -49,6 +49,7 @@
           }
         }
       },
+      "projectFlag": "--project",
       "channels": [
         {
           "server": "proofmarks",

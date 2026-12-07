@@ -166,6 +166,15 @@ for (const plugin of catalog.plugins) {
     },
   });
 
+  // Grok Build (formerly Cursor) starts a plugin's servers in the person's home folder. A server that finds its project
+  // from where it starts gets the open folder through its projectFlag instead: Grok Build fills in ${workspaceFolder}.
+  const cursorServers = plugin.projectFlag
+    ? servers(plugin, server =>
+        local(server)
+          ? { ...server, args: [...(server.args ?? []), plugin.projectFlag, '${workspaceFolder}'] }
+          : server,
+      )
+    : './.mcp.json';
   // Cursor, and Grok Bot through Cursor. Its schema allows only a name in author.
   put(path.join(folder, '.cursor-plugin/plugin.json'), {
     name: plugin.name,
@@ -179,7 +188,7 @@ for (const plugin of catalog.plugins) {
     keywords: plugin.keywords,
     logo: icon,
     ...(plugin.skills ? { skills: './skills/' } : {}),
-    ...(mcp ? { mcpServers: './.mcp.json' } : {}),
+    ...(mcp ? { mcpServers: cursorServers } : {}),
   });
 
   // Kimi reads MCP servers inline, not from a file path.
