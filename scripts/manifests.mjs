@@ -13,7 +13,7 @@ const put = (file, value) => files.set(file, JSON.stringify(value, null, 2) + '\
 const putText = (file, text) => files.set(file, text);
 const has = (value, key) => (value[key] === undefined ? {} : { [key]: value[key] });
 
-// Each agent's MCP server shape. Remote servers differ: Claude Code, Codex and Cursor read type and url, Kimi reads
+// Each agent's MCP server shape. Remote servers differ: Claude Code, Codex, and Grok Build read type and url, Kimi reads
 // url, and Antigravity reads serverUrl.
 const local = server => server.command !== undefined;
 const servers = (plugin, shape) =>
@@ -175,7 +175,7 @@ for (const plugin of catalog.plugins) {
           : server,
       )
     : './.mcp.json';
-  // Cursor, and Grok Bot through Cursor. Its schema allows only a name in author.
+  // Grok Build's desktop app (formerly Cursor), and Grok Bot through it. Its schema allows only a name in author.
   put(path.join(folder, '.cursor-plugin/plugin.json'), {
     name: plugin.name,
     displayName: plugin.displayName,
@@ -341,7 +341,7 @@ const installRows = plugin => {
       then(`copilot plugin marketplace add ${repoName}`, `copilot plugin install ${n}@${catalog.name}`),
     ],
     ['Factory Droid', then(`droid plugin marketplace add ${repo}`, `droid plugin install ${n}@plugins`)],
-    ['Grok Build', then(`grok plugin marketplace add ${repoName}`, `grok plugin install ${n} --trust`)],
+    ['Grok Build terminal', then(`grok plugin marketplace add ${repoName}`, `grok plugin install ${n} --trust`)],
     ['Qwen Code', code(`qwen extensions install ${repoName}:${n}`)],
     ['oh-my-pi', then(`omp plugin marketplace add ${repoName}`, `omp plugin install ${n}@${catalog.name}`)],
     ['Antigravity', code(`agy plugin install ${repo}/tree/main/plugins/${n}`)],
@@ -361,8 +361,8 @@ const installRows = plugin => {
       `${code(`devin plugins install '${repoName}#plugins/${n}'`)}. Not checked: Devin manages plugins only when you're signed in.`,
     ],
     [
-      'Cursor and Grok Bot',
-      `Signed in, ${code(`agent plugin marketplace add ${repo}`)}, or a Teams or Enterprise admin imports the repository under Plugins & MCPs. Not checked: it needs a Cursor account.`,
+      'Grok Build desktop app (formerly Cursor), and Grok Bot',
+      `Signed in, ${code(`agent plugin marketplace add ${repo}`)}, or a Teams or Enterprise admin imports the repository under Plugins & MCPs. Not checked: it needs a Grok Build account.`,
     ],
     ['GitHub Copilot in VS Code', `Run Chat: Install Plugin from Source, and enter ${code(repoName)}. Not checked.`],
   ];
