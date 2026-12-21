@@ -29,7 +29,7 @@ jobs:
       - name: The catalog and every plugin pass Claude Code's checks, including the plugin directory's
         run: |
           claude plugin validate .
-          for folder in plugins/*/; do claude plugin validate "$folder" --profile directory --strict; done
+          for folder in plugins/*/ claude-directory/*/; do claude plugin validate "$folder" --profile directory --strict; done
       - name: Every agent's manifest and catalog is what catalog.json writes
         run: node scripts/manifests.mjs --check
       - name: The catalogs agree, and every file a manifest names exists
