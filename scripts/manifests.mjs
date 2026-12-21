@@ -1,7 +1,7 @@
 // Writes every agent's catalog and manifests from catalog.json, the one source for each plugin's name, version,
 // descriptions, icon, skills and MCP servers. With --check it writes nothing and fails when a committed file differs.
 // Usage: node scripts/manifests.mjs [--check]
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readdir, readFile, writeFile, mkdir, rm } from 'node:fs/promises';
 import path from 'node:path';
 
 const check = process.argv.includes('--check');
@@ -427,10 +427,60 @@ putText(
   ),
 );
 
+// Anthropic's plugin directory takes only the files Claude Code reads from an organization it hasn't verified, and
+// the folders above also serve every other agent. So a plugin listed there gets a folder of its own, from the same
+// catalog entry: its manifest with the servers declared once, the icon where the directory looks for it, the skills,
+// the README and the license. A claudeDirectory.env value replaces the server's, so these installs say where they
+// came from.
+const filesIn = async folder =>
+  (await readdir(folder, { withFileTypes: true, recursive: true }).catch(() => []))
+    .filter(entry => entry.isFile())
+    .map(entry => path.join(entry.parentPath, entry.name));
+for (const plugin of catalog.plugins.filter(plugin => plugin.claudeDirectory)) {
+  const source = path.join('plugins', plugin.name);
+  const folder = path.join('claude-directory', plugin.name);
+  const env = plugin.claudeDirectory.env;
+  put(path.join(folder, '.claude-plugin/plugin.json'), {
+    name: plugin.name,
+    displayName: plugin.displayName,
+    version: plugin.version,
+    description: plugin.description,
+    author,
+    homepage: plugin.homepage,
+    repository: plugin.repository,
+    license: plugin.license,
+    keywords: plugin.keywords,
+    icon: './.claude-plugin/icon.png',
+    ...has(plugin, 'privacyPolicyUrl'),
+    ...(plugin.mcpServers
+      ? {
+          mcpServers: servers(plugin, server =>
+            local(server) && env ? { ...server, env: { ...server.env, ...env } } : server,
+          ),
+        }
+      : {}),
+    ...has(plugin, 'channels'),
+  });
+  files.set(
+    path.join(folder, '.claude-plugin/icon.png'),
+    await readFile(path.join(source, 'assets', `${plugin.name}.png`)),
+  );
+  files.set(path.join(folder, 'README.md'), files.get(path.join(source, 'README.md')));
+  for (const license of ['LICENSE', 'LICENSE.md']) {
+    const text = await readFile(path.join(source, license)).catch(() => undefined);
+    if (text) files.set(path.join(folder, license), text);
+  }
+  if (plugin.skills)
+    for (const file of await filesIn(path.join(source, 'skills')))
+      files.set(path.join(folder, path.relative(source, file)), await readFile(file));
+}
+
+const same = (text, current) =>
+  current !== undefined && (Buffer.isBuffer(text) ? text.equals(current) : text === current.toString('utf8'));
 const stale = [];
 for (const [file, text] of files) {
-  const current = await readFile(file, 'utf8').catch(() => undefined);
-  if (current === text) continue;
+  const current = await readFile(file).catch(() => undefined);
+  if (same(text, current)) continue;
   if (check) stale.push(file);
   else {
     await mkdir(path.dirname(file), { recursive: true });
@@ -438,6 +488,15 @@ for (const [file, text] of files) {
     console.log(`wrote ${file}`);
   }
 }
+// A file catalog.json no longer writes there, such as a removed skill, goes.
+for (const file of await filesIn('claude-directory'))
+  if (!files.has(file)) {
+    if (check) stale.push(file);
+    else {
+      await rm(file);
+      console.log(`removed ${file}`);
+    }
+  }
 if (stale.length) {
   console.error(`These differ from catalog.json; run node scripts/manifests.mjs:\n${stale.join('\n')}`);
   process.exit(1);

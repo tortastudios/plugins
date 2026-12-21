@@ -26,6 +26,8 @@ codex plugin marketplace add tortastudios/plugins
 
 Each plugin is a thin folder: its manifests, its MCP server config, its skills and an icon. The code lives in each product's own repository, and each folder carries that product's license.
 
+`claude-directory` holds the folders submitted to Anthropic's plugin directory. They have only what Claude Code reads, written from the same catalog entry, so install from `plugins` instead.
+
 ## Other agents
 
 Every plugin installs in these agents too. Put its name from the table above in place of `<plugin>`. Each was checked by installing it signed out, unless the row says otherwise.
