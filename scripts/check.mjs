@@ -1,6 +1,6 @@
 // Checks what no client's validator does: both catalogs list the same plugins in the same folders, each plugin's
 // Claude Code and Codex manifests agree on its name and version, and every file a manifest names exists.
-import { access, readFile } from 'node:fs/promises';
+import { access, readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 
 const read = async file => JSON.parse(await readFile(file, 'utf8'));
@@ -66,6 +66,22 @@ for (const entry of codex.plugins) {
   ])
     if (!(await Promise.all(files.map(file => exists(path.join(folder, file))))).includes(true))
       problems.push(`${label}: there's no ${what} in ${folder}.`);
+}
+
+// Anthropic's directory takes only these files from an organization it hasn't verified. Anything else in a
+// claude-directory folder, such as a script or another agent's manifest, blocks the submission.
+const directoryFile = /^(\.claude-plugin\/(plugin\.json|icon\.png)|README\.md|LICENSE(\.md)?|skills\/[^/]+\/.+\.md)$/;
+for (const entry of await readdir('claude-directory', { withFileTypes: true }).catch(() => [])) {
+  if (!entry.isDirectory()) {
+    problems.push(`claude-directory/${entry.name} isn't a plugin folder.`);
+    continue;
+  }
+  const folder = path.join('claude-directory', entry.name);
+  for (const file of await readdir(folder, { withFileTypes: true, recursive: true }))
+    if (file.isFile()) {
+      const named = path.relative(folder, path.join(file.parentPath, file.name)).split(path.sep).join('/');
+      if (!directoryFile.test(named)) problems.push(`${folder}: ${named} isn't a file the directory takes.`);
+    }
 }
 
 if (problems.length) {
